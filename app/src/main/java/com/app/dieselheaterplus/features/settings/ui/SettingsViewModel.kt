@@ -10,6 +10,8 @@ import com.app.dieselheaterplus.features.settings.ui.model.SettingsUiState
 import com.app.dieselheaterplus.features.theme.domain.ThemeRepository
 import com.app.dieselheaterplus.shared.ui.BaseViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -21,27 +23,42 @@ class SettingsViewModel @Inject constructor(
 ) : BaseViewModel<SettingsUiState>(SettingsUiState(isLoading = true)) {
 
     init {
+        loadData()
+        observeDataFlows()
+    }
+
+    private fun observeDataFlows() {
+        themeRepository.getThemePreference()
+            .onEach { theme ->
+                val isDarkTheme = theme?.isDarkTheme ?: false
+                setState { currentState ->
+                    currentState.copy(isDarkTheme = isDarkTheme)
+                }
+            }.launchIn(viewModelScope)
+
+        dieselHeaterRepository.getDieselHeaterFlow()
+            .onEach { heater ->
+                setState { currentState ->
+                    currentState.copy(
+                        name = heater?.name ?: "",
+                        phoneNumber = heater?.fullPhoneNumber ?: ""
+                    )
+                }
+            }.launchIn(viewModelScope)
+    }
+
+    private fun loadData() {
         viewModelScope.launch {
-            val heater = dieselHeaterRepository.getDieselHeater()
             val settings = settingsRepository.getSettings()
             val appVersion = settingsRepository.getAppVersionInfo()
 
             setState { currentState ->
                 currentState.copy(
                     isLoading = false,
-                    name = heater?.name ?: "",
-                    phoneNumber = heater?.phoneNumber ?: "",
                     isNotificationEnabled = settings?.isNotificationEnabled == true,
                     isSmsEnabled = settings?.isSmsEnabled == true,
                     appVersion = appVersion?.formattedVersion ?: ""
                 )
-            }
-
-            themeRepository.getThemePreference()?.collect {
-                val isDarkTheme = it?.isDarkTheme ?: false
-                setState { currentState ->
-                    currentState.copy(isDarkTheme = isDarkTheme)
-                }
             }
         }
     }

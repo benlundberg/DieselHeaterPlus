@@ -25,7 +25,7 @@ class StartHeaterUseCase @Inject constructor(
 
         val infoItem = DieselHeaterInfoItem(
             id = 0,
-            type = DieselHeaterInfoType.STARTED,
+            type = DieselHeaterInfoType.START_REQUEST,
             time = time,
             date = date,
             timestamp = timestamp

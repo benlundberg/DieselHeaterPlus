@@ -13,7 +13,7 @@ android {
 
     defaultConfig {
         applicationId = "com.app.DieselHeaterPlus"
-        minSdk = 24
+        minSdk = 26
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
@@ -55,6 +55,7 @@ dependencies {
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.work.runtime.ktx)
+    testImplementation(libs.junit.jupiter)
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
     implementation(libs.androidx.material.icons.extended)
@@ -83,6 +84,17 @@ dependencies {
     implementation(libs.libphonenumber)
 
     testImplementation(libs.junit)
+    testImplementation(libs.kotlin.mockito.kotlin) // Helper for Kotlin with Mockito
+
+    // Coroutines testing
+    testImplementation(libs.kotlinx.coroutines.test)
+
+    // Optional: Turbine for testing Flows (very useful for StateFlow and SharedFlow)
+    testImplementation(libs.turbine) // e.g., app.cash.turbine:turbine:1.1.0
+
+    // Optional: androidx.arch.core:core-testing for LiveData/ViewModel testing (if using older patterns or for MainCoroutineRule)
+    testImplementation(libs.androidx.core.testing)
+
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
 }

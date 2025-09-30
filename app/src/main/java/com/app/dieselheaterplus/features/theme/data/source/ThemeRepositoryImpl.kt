@@ -12,7 +12,7 @@ import javax.inject.Inject
 class ThemeRepositoryImpl @Inject constructor(
     private val themeSettingsDao: ThemeSettingsDao
 ) : ThemeRepository {
-    override suspend fun getThemePreference(): Flow<ThemeSettingsItem?>? {
+    override fun getThemePreference(): Flow<ThemeSettingsItem?> {
         return themeSettingsDao.getThemeSettings().map {
             it.firstOrNull()?.asDomainModel()
         }

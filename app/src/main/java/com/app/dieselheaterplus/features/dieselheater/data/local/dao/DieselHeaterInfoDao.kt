@@ -7,6 +7,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import com.app.dieselheaterplus.features.dieselheater.data.local.entities.DieselHeaterInfoEntity
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface DieselHeaterInfoDao {
@@ -24,6 +25,9 @@ interface DieselHeaterInfoDao {
 
     @Query("SELECT * FROM diesel_heater_info")
     suspend fun getAllDieselHeaterInfo(): List<DieselHeaterInfoEntity>
+
+    @Query("SELECT * FROM diesel_heater_info")
+    fun getAllDieselHeaterInfoFlow(): Flow<List<DieselHeaterInfoEntity>>
 
     @Query("SELECT * FROM diesel_heater_info WHERE id = :id")
     suspend fun getDieselHeaterInfoById(id: Int): DieselHeaterInfoEntity?

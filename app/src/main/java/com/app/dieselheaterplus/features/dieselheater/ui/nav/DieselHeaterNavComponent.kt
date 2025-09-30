@@ -4,6 +4,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import com.app.dieselheaterplus.features.dieselheater.add.ui.AddHeaterScreen
+import com.app.dieselheaterplus.features.dieselheater.edit.ui.EditHeaterScreen
 import com.app.dieselheaterplus.features.dieselheater.status.ui.HeaterStatusScreen
 import com.app.dieselheaterplus.features.dieselheater.ui.DieselHeaterScreen
 import com.app.dieselheaterplus.features.dieselheater.ui.DieselHeaterViewModel
@@ -13,6 +14,7 @@ object DieselHeaterRoute {
     const val DIESEL_HEATER = "diesel_heater"
     const val ADD_DIESEL_HEATER = "add_diesel_heater"
     const val DIESEL_HEATER_STATUS = "diesel_heater_status"
+    const val EDIT_DIESEL_HEATER = "edit_diesel_heater"
 }
 
 fun NavGraphBuilder.dieselHeaterNav(
@@ -40,8 +42,16 @@ fun NavGraphBuilder.dieselHeaterNav(
             }
         )
     }
+
     composable(route = DieselHeaterRoute.DIESEL_HEATER_STATUS) {
         HeaterStatusScreen() {
+            // On back
+            navHostController.popBackStack()
+        }
+    }
+
+    composable(route = DieselHeaterRoute.EDIT_DIESEL_HEATER) {
+        EditHeaterScreen {
             // On back
             navHostController.popBackStack()
         }

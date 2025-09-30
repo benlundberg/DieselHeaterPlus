@@ -8,4 +8,5 @@ fun DieselHeaterInfoItem.asUiModel() =
     when (this.type) {
         DieselHeaterInfoType.TIMER -> UiBannerModel("Heater has timer", "Will start at ${this.time}", UiBannerModel.TIMER)
         DieselHeaterInfoType.STARTED -> UiBannerModel("Heater is currently running", "Started at ${this.time}", UiBannerModel.STARTED)
+        DieselHeaterInfoType.START_REQUEST -> null
     }

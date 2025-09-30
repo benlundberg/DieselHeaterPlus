@@ -10,10 +10,14 @@ import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TimePickerDefaults
 import androidx.compose.material3.TimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import com.app.dieselheaterplus.R
 import com.app.dieselheaterplus.shared.ui.component.button.CustomButton
 import com.app.dieselheaterplus.features.theme.ui.component.AppTheme
+import java.time.LocalTime
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -25,7 +29,18 @@ fun TimerContent(
             .fillMaxSize()
             .padding(vertical = AppTheme.spacings.m)
     ) {
-        val timePickerState = TimePickerState(5, 55, true)
+        val currentTime = remember { LocalTime.now() }
+        val currentHour = currentTime.hour
+        val currentMinute = currentTime.minute
+
+        // Initialize TimePickerState with current time
+        val timePickerState = remember {
+            TimePickerState(
+                initialHour = currentHour,
+                initialMinute = currentMinute,
+                is24Hour = true
+            )
+        }
         TimePicker(
             state = timePickerState,
             colors = TimePickerDefaults.colors(
@@ -35,7 +50,7 @@ fun TimerContent(
         )
 
         CustomButton(
-            label = "Set timer",
+            label = stringResource(R.string.set_timer),
             onClick = {
                 onSetTimer(timePickerState.hour, timePickerState.minute)
             }

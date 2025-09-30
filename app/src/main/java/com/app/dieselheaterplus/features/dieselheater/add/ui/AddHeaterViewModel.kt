@@ -12,6 +12,7 @@ import com.app.dieselheaterplus.shared.domain.usecase.ValidatePhoneNumberUseCase
 import com.app.dieselheaterplus.shared.ui.BaseViewModel
 import com.app.dieselheaterplus.shared.ui.mapper.asUiModel
 import com.app.dieselheaterplus.shared.ui.model.UiCountryModel
+import com.app.dieselheaterplus.shared.ui.model.UiPhoneNumberModel
 import com.app.dieselheaterplus.shared.util.LocalizedResources.localized
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
@@ -56,11 +57,11 @@ class AddHeaterViewModel @Inject constructor(
         }
     }
 
-    private fun validatePhoneNumber(phoneNumber: String): Boolean {
+    private fun validatePhoneNumber(phoneNumber: UiPhoneNumberModel): Boolean {
         // Validate phone number with use case
         return validatePhoneNumberUseCase(
-            phoneNumber = "${uiState.phoneNumber.prefix}$phoneNumber",
-            countryCode = Locale.getDefault().country
+            phoneNumber = "${phoneNumber.prefix}${phoneNumber.phoneNumber}",
+            countryCode = phoneNumber.countryCode
         ) {
             // Error occurred, send to analytics
         }
@@ -88,7 +89,7 @@ class AddHeaterViewModel @Inject constructor(
 
     fun onPhoneNumberSubmit() {
         // First validate phone number
-        if (!validatePhoneNumber(uiState.phoneNumber.phoneNumber ?: "")) {
+        if (!validatePhoneNumber(uiState.phoneNumber)) {
             setState { currentState ->
                 currentState.copy(
                     phoneNumber = currentState.phoneNumber.copy(

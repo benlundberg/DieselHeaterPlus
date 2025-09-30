@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
@@ -33,12 +32,13 @@ import com.app.dieselheaterplus.features.dieselheater.ui.component.TimerContent
 import com.app.dieselheaterplus.features.dieselheater.ui.model.DieselHeaterEvent
 import com.app.dieselheaterplus.features.dieselheater.ui.model.DieselHeaterUiState
 import com.app.dieselheaterplus.features.dieselheater.ui.model.UiBannerModel
+import com.app.dieselheaterplus.features.dieselheater.ui.model.UiDieselHeaterInfoType
 import com.app.dieselheaterplus.features.dieselheater.ui.model.UiPageInfo
+import com.app.dieselheaterplus.features.theme.ui.component.AppTheme
+import com.app.dieselheaterplus.shared.ui.component.dialog.SimpleDialog
 import com.app.dieselheaterplus.shared.ui.component.loading.CustomLoading
 import com.app.dieselheaterplus.shared.ui.component.page.CustomScaffold
 import com.app.dieselheaterplus.shared.ui.preview.statusModelMock
-import com.app.dieselheaterplus.features.theme.ui.component.AppTheme
-import com.app.dieselheaterplus.shared.ui.component.dialog.SimpleDialog
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -76,7 +76,7 @@ fun DieselHeaterScreen(
         } else {
             DieselHeaterContent(
                 dieselHeaterName = state.name,
-                isHeaterOn = state.isHeaterOn,
+                heaterInfoType = state.heaterInfo,
                 banners = state.banners,
                 startIndex = state.startIndex,
                 onSettings = onSettings,
@@ -96,7 +96,7 @@ fun DieselHeaterScreen(
 @Composable
 private fun DieselHeaterContent(
     dieselHeaterName: String,
-    isHeaterOn: Boolean = false,
+    heaterInfoType: UiDieselHeaterInfoType? = null,
     status: UiStatusModel? = null,
     startIndex: Int = 0,
     banners: List<UiBannerModel>? = null,
@@ -148,7 +148,7 @@ private fun DieselHeaterContent(
                     0 -> TimerContent(onSetTimer)
 
                     1 -> NowContent(
-                        isHeaterOn = isHeaterOn,
+                        heaterInfoType = heaterInfoType ?: UiDieselHeaterInfoType.STOPPED,
                         onStartHeaterNow = onStartHeaterNow,
                         onStopHeaterNow = onStopHeaterNow
                     )
@@ -206,7 +206,7 @@ fun DieselHeaterDarkScreenPreview() {
         Surface {
             DieselHeaterContent(
                 dieselHeaterName = "Subaru Outback",
-                isHeaterOn = true,
+                heaterInfoType = UiDieselHeaterInfoType.STARTED,
                 status = statusModelMock,
                 banners = listOf(
                     UiBannerModel(

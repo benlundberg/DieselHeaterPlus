@@ -15,6 +15,7 @@ fun DieselHeaterInfoItem.asEntity() = DieselHeaterInfoEntity(
 private fun DieselHeaterInfoType.asEntity() = when (this) {
     DieselHeaterInfoType.TIMER -> "TIMER"
     DieselHeaterInfoType.STARTED -> "STARTED"
+    DieselHeaterInfoType.START_REQUEST -> "START_REQUEST"
 }
 
 fun DieselHeaterInfoEntity.asDomainModel() = DieselHeaterInfoItem(
@@ -28,5 +29,6 @@ fun DieselHeaterInfoEntity.asDomainModel() = DieselHeaterInfoItem(
 private fun String.asDomainModel() = when (this) {
     "TIMER" -> DieselHeaterInfoType.TIMER
     "STARTED" -> DieselHeaterInfoType.STARTED
+    "START_REQUEST" -> DieselHeaterInfoType.START_REQUEST
     else -> throw IllegalArgumentException("Invalid DieselHeaterInfoType: $this")
 }

@@ -6,7 +6,7 @@ import com.app.dieselheaterplus.shared.ui.model.ViewState
 data class DieselHeaterUiState(
     val isLoading: Boolean = false,
     val name: String = "",
-    val isHeaterOn: Boolean = false,
+    val heaterInfo: UiDieselHeaterInfoType = UiDieselHeaterInfoType.STOPPED,
     val banners: List<UiBannerModel>? = null,
     val latestStatus: UiStatusModel? = null,
     val startIndex: Int = 0,

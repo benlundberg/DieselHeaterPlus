@@ -19,6 +19,7 @@ import com.app.dieselheaterplus.features.dieselheater.ui.error.DieselHeaterUiExc
 import com.app.dieselheaterplus.features.dieselheater.ui.mapper.asUiModel
 import com.app.dieselheaterplus.features.dieselheater.ui.model.DieselHeaterEvent
 import com.app.dieselheaterplus.features.dieselheater.ui.model.DieselHeaterUiState
+import com.app.dieselheaterplus.features.dieselheater.ui.model.UiDieselHeaterInfoType
 import com.app.dieselheaterplus.features.dieselheater.ui.model.UiPageInfo
 import com.app.dieselheaterplus.features.settings.domain.SettingsRepository
 import com.app.dieselheaterplus.features.settings.domain.model.AppSettingsItem
@@ -27,6 +28,8 @@ import com.app.dieselheaterplus.shared.ui.BaseViewModel
 import com.app.dieselheaterplus.shared.ui.model.BaseEvent
 import com.app.dieselheaterplus.shared.util.LocalizedResources.localized
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -47,42 +50,38 @@ class DieselHeaterViewModel @Inject constructor(
 ) : BaseViewModel<DieselHeaterUiState>(DieselHeaterUiState(isLoading = true)) {
 
     init {
-        loadInitialData()
+        observeDataFlows()
     }
 
-    private fun loadInitialData() {
-        viewModelScope.launch {
-            val heater = dieselHeaterRepository.getDieselHeater()
-            val currentInformation = dieselHeaterInfoRepository.getDieselHeaterInfo()
-
-            setState { currentState ->
-                currentState.copy(
-                    isLoading = false,
-                    name = heater?.name ?: "",
-                    isHeaterOn = currentInformation.any { it.type == DieselHeaterInfoType.STARTED },
-                    banners = currentInformation.map { it.asUiModel() },
-                    startIndex = heater?.startIndex ?: 0
-                )
-            }
-
-            statusRepository.getStatusFlow().collect {
+    private fun observeDataFlows() {
+        dieselHeaterRepository.getDieselHeaterFlow()
+            .onEach { heater ->
                 setState { currentState ->
                     currentState.copy(
-                        latestStatus = it.firstOrNull()?.asUiModel()
+                        isLoading = false,
+                        name = heater?.name ?: "",
+                        startIndex = heater?.startIndex ?: 0
                     )
                 }
-            }
-        }
-    }
+            }.launchIn(viewModelScope)
 
-    private suspend fun syncCurrentInformation() {
-        val currentInformation = dieselHeaterInfoRepository.getDieselHeaterInfo()
-        setState { currentState ->
-            currentState.copy(
-                isHeaterOn = currentInformation.any { it.type == DieselHeaterInfoType.STARTED },
-                banners = currentInformation.map { it.asUiModel() }
-            )
-        }
+        statusRepository.getStatusFlow()
+            .onEach {
+                setState { currentState ->
+                    currentState.copy(latestStatus = it.firstOrNull()?.asUiModel())
+                }
+            }.launchIn(viewModelScope)
+
+        dieselHeaterInfoRepository.getDieselHeaterInfoFlow()
+            .onEach {
+                setState { currentState ->
+                    currentState.copy(
+                        heaterInfo = it.firstOrNull { info -> info.type != DieselHeaterInfoType.TIMER }?.type?.asUiModel()
+                            ?: UiDieselHeaterInfoType.STOPPED,
+                        banners = it.mapNotNull { info -> info.asUiModel() }
+                    )
+                }
+            }.launchIn(viewModelScope)
     }
 
     fun openScheduleExactAlarmSettings() {
@@ -119,8 +118,6 @@ class DieselHeaterViewModel @Inject constructor(
                 // Start the timer
                 setTimerUseCase(hour, minute)
 
-                // Sync information
-                syncCurrentInformation()
             } catch (e: Exception) {
                 sendEvent(dieselHeaterUiExceptionHandler.handleException(e))
             }
@@ -131,7 +128,6 @@ class DieselHeaterViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 removeTimerUseCase()
-                syncCurrentInformation()
             } catch (e: Exception) {
                 sendEvent(dieselHeaterUiExceptionHandler.handleException(e))
             }
@@ -153,8 +149,6 @@ class DieselHeaterViewModel @Inject constructor(
                 // Start the heater
                 startHeaterUseCase()
 
-                // Sync information
-                syncCurrentInformation()
             } catch (e: Exception) {
                 sendEvent(dieselHeaterUiExceptionHandler.handleException(e))
             }
@@ -171,7 +165,6 @@ class DieselHeaterViewModel @Inject constructor(
                 )
 
                 stopHeaterUseCase()
-                syncCurrentInformation()
             } catch (e: Exception) {
                 sendEvent(dieselHeaterUiExceptionHandler.handleException(e))
             }

@@ -3,6 +3,7 @@ package com.app.dieselheaterplus.features.settings.ui.nav
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
+import com.app.dieselheaterplus.features.dieselheater.ui.nav.DieselHeaterRoute
 import com.app.dieselheaterplus.features.settings.ui.SettingsScreen
 import com.app.dieselheaterplus.features.settings.ui.SettingsViewModel
 
@@ -22,7 +23,7 @@ fun NavGraphBuilder.settingsNav(
                 navHostController.popBackStack()
             },
             onEdit = {
-
+                navHostController.navigate(route = DieselHeaterRoute.EDIT_DIESEL_HEATER)
             },
             onDeleteCache = {
 

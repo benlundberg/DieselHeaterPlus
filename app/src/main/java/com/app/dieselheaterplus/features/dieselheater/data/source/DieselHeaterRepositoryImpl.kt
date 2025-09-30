@@ -5,6 +5,8 @@ import com.app.dieselheaterplus.features.dieselheater.data.local.mapper.asDomain
 import com.app.dieselheaterplus.features.dieselheater.data.local.mapper.asEntity
 import com.app.dieselheaterplus.features.dieselheater.domain.DieselHeaterRepository
 import com.app.dieselheaterplus.features.dieselheater.domain.model.DieselHeaterItem
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 class DieselHeaterRepositoryImpl @Inject constructor(
@@ -26,5 +28,9 @@ class DieselHeaterRepositoryImpl @Inject constructor(
 
     override suspend fun deleteDieselHeater() {
         dieselHeaterDao.deleteAll(dieselHeaterDao.getAllDieselHeaters())
+    }
+
+    override fun getDieselHeaterFlow(): Flow<DieselHeaterItem?> {
+        return dieselHeaterDao.getDieselHeaterEntityFlow().map { it?.asDomainModel() }
     }
 }

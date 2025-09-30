@@ -2,6 +2,8 @@ package com.app.dieselheaterplus.shared.data.service
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
@@ -24,6 +26,8 @@ class NotificationServiceImpl @Inject constructor(
         val notificationId = 1
         val channel = "heater_channel"
 
+        createNotificationChannels()
+
         val builder = NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setContentTitle(title)
@@ -35,6 +39,27 @@ class NotificationServiceImpl @Inject constructor(
         }
 
         return true
+    }
+
+    private fun createNotificationChannels() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val heaterChannelId = "heater_channel" // Same ID as in your service
+            val heaterChannelName = "Heater Alerts" // User-visible name
+            val heaterChannelDescription = "Notifications for heater status and timers" // User-visible description
+            val importance = NotificationManager.IMPORTANCE_DEFAULT
+            val channel =
+                NotificationChannel(heaterChannelId, heaterChannelName, importance).apply {
+                    description = heaterChannelDescription
+                    // You can set other channel properties here, like sound, vibration, etc.
+                    // enableLights(true)
+                    // lightColor = Color.RED
+                    // enableVibration(true)
+                }
+            // Register the channel with the system
+            with(NotificationManagerCompat.from(context)) {
+                createNotificationChannel(channel)
+            }
+        }
     }
 
     private fun hasNotificationPermission(): Boolean {

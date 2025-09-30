@@ -16,7 +16,6 @@ class SmsService @Inject constructor(
     }
 
     fun sendCommand(phoneNumber: String, message: String) {
-        return
         val manager = context.getSystemService(SmsManager::class.java)
         manager?.sendTextMessage(phoneNumber, null, message, null, null)
     }

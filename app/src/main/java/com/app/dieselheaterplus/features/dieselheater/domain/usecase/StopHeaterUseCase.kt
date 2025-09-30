@@ -3,6 +3,7 @@ package com.app.dieselheaterplus.features.dieselheater.domain.usecase
 import com.app.dieselheaterplus.features.dieselheater.data.service.SmsService
 import com.app.dieselheaterplus.features.dieselheater.domain.DieselHeaterInfoRepository
 import com.app.dieselheaterplus.features.dieselheater.domain.DieselHeaterRepository
+import com.app.dieselheaterplus.features.dieselheater.domain.model.DieselHeaterInfoType
 import com.app.dieselheaterplus.features.settings.domain.SettingsRepository
 import javax.inject.Inject
 
@@ -24,6 +25,6 @@ class StopHeaterUseCase @Inject constructor(
         }
 
         // Remote status info in the database
-        dieselHeaterInfoRepository.deleteStartedHeaters()
+        dieselHeaterInfoRepository.deleteDieselHeaterInfo(listOf(DieselHeaterInfoType.STARTED, DieselHeaterInfoType.START_REQUEST))
     }
 }

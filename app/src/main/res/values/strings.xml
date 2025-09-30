@@ -41,4 +41,10 @@
     <string name="dialog_title_schedule">To schedule a precise timer for your heater, this app needs a special permission</string>
     <string name="dialog_message_schedule">You will be redirected to your phone\'s settings to grant this access. Without this permission, the timer functionality will not work.</string>
     <string name="dialog_confirm_btn_schedule">Go to Settings</string>
+    <string name="notification_heater_started_title">Heater started</string>
+    <string name="notification_heater_started_msg">Heater started at </string>
+    <string name="requesting_start">Requesting start</string>
+    <string name="set_timer">Set timer</string>
+    <string name="gen_edit">Edit</string>
+    <string name="gen_save">Save</string>
 </resources>
