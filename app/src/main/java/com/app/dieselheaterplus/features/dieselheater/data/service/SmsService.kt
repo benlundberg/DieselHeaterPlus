@@ -10,9 +10,9 @@ class SmsService @Inject constructor(
 ) {
 
     companion object {
-        const val START = "START"
-        const val STOP = "STOP"
-        const val STATUS = "STATUS"
+        const val START = "Start"
+        const val STOP = "Stop"
+        const val STATUS = "Status"
     }
 
     fun sendCommand(phoneNumber: String, message: String) {

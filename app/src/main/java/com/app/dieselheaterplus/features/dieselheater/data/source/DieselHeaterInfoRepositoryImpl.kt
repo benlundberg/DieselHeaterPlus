@@ -40,7 +40,7 @@ class DieselHeaterInfoRepositoryImpl @Inject constructor(
         dieselHeaterInfoDao.deleteAll(toDelete.map { it.asEntity() })
     }
 
-    private suspend fun clearDieselHeaterInfo() {
+    override suspend fun clearDieselHeaterInfo() {
         val now = System.currentTimeMillis()
         val thirtyMinutes = 30 * 60 * 1000 // ms
 

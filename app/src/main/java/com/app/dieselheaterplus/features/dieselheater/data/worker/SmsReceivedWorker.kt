@@ -39,12 +39,15 @@ class SmsReceivedWorker @AssistedInject constructor(
 
             // Get and verify heaters phone number
             val heater = heaterRepository.getDieselHeater()
-            if (heater?.phoneNumber.isNullOrEmpty()) {
+            if (heater?.phoneNumber.isNullOrEmpty() || sender.isNullOrEmpty()) {
                 return Result.failure()
             }
 
             // Return if heater is not the sender
-            if (sender != heater.phoneNumber) {
+            val normalizedSender = normalizeNumber(sender)
+            val normalizedHeater = normalizeNumber(heater.phoneNumber)
+
+            if (normalizedSender != normalizedHeater) {
                 return Result.failure()
             }
 
@@ -121,5 +124,14 @@ class SmsReceivedWorker @AssistedInject constructor(
         dieselHeaterInfoRepository.saveDieselHeaterInfo(infoItem)
 
         return infoItem
+    }
+
+    private fun normalizeNumber(number: String): String {
+        return number
+            .replace("\\s".toRegex(), "")  // remove spaces
+            .replace("-", "")              // remove dashes
+            .replace("(", "")
+            .replace(")", "")
+            .replace("^00".toRegex(), "+") // convert 00-prefix to +
     }
 }

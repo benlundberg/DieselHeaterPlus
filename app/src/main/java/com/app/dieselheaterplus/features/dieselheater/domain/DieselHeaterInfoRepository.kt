@@ -5,6 +5,7 @@ import com.app.dieselheaterplus.features.dieselheater.domain.model.DieselHeaterI
 import kotlinx.coroutines.flow.Flow
 
 interface DieselHeaterInfoRepository {
+    suspend fun clearDieselHeaterInfo()
     suspend fun saveDieselHeaterInfo(dieselHeaterInfoItem: DieselHeaterInfoItem): Long
     fun getDieselHeaterInfoFlow(): Flow<List<DieselHeaterInfoItem>>
     suspend fun getDieselHeaterInfo(): List<DieselHeaterInfoItem>

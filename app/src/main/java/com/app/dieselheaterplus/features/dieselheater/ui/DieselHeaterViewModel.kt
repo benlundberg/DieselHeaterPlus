@@ -50,6 +50,10 @@ class DieselHeaterViewModel @Inject constructor(
 ) : BaseViewModel<DieselHeaterUiState>(DieselHeaterUiState(isLoading = true)) {
 
     init {
+        viewModelScope.launch {
+            dieselHeaterInfoRepository.clearDieselHeaterInfo()
+        }
+
         observeDataFlows()
     }
 
